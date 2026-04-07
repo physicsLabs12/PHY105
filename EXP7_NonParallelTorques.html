@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Experiment 8 — Non-Parallel Forces Virtual Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090f;--panel:#0d1120;--border:#1e2a42;
+  --accent:#00e5ff;--accent2:#ff6b35;--green:#39ff89;
+  --text:#cdd8f0;--muted:#6b7fa3;--heading:#fff;--card:#111826;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Lora',serif;min-height:100vh;overflow-x:hidden;}
+
+header{position:relative;padding:50px 24px 36px;text-align:center;border-bottom:1px solid var(--border);overflow:hidden;}
+header::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:200px;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;opacity:.2;pointer-events:none;}
+.lab-tag{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+h1{font-family:'Syne',sans-serif;font-size:clamp(1.7rem,4.5vw,3rem);font-weight:800;color:var(--heading);line-height:1.1;margin-bottom:8px;}
+h1 span{color:var(--accent);}
+.sub{font-family:'IBM Plex Mono',monospace;font-size:.82rem;color:var(--muted);margin-top:8px;}
+.badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:20px;border:1px solid var(--accent);color:var(--accent);margin:3px;}
+.badge.orange{border-color:var(--accent2);color:var(--accent2);}
+
+nav{display:flex;justify-content:center;gap:4px;padding:14px 16px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap;position:sticky;top:0;z-index:100;}
+nav button{font-family:'IBM Plex Mono',monospace;font-size:.73rem;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;border-radius:4px;transition:all .2s;}
+nav button:hover,nav button.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:500;}
+
+section{display:none;padding:38px clamp(14px,4vw,64px);max-width:1200px;margin:0 auto;}
+section.active{display:block;}
+
+h2{font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:700;color:var(--heading);margin-bottom:6px;}
+h3{font-family:'Syne',sans-serif;font-size:1.08rem;font-weight:600;color:var(--accent);margin-bottom:10px;margin-top:24px;}
+p{line-height:1.82;margin-bottom:12px;color:var(--text);}
+.divider{height:1px;background:linear-gradient(90deg,var(--accent),transparent);margin:26px 0;}
+ul{padding-left:18px;}
+li{line-height:2.1;font-size:.93rem;color:var(--text);}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:22px;margin-bottom:18px;position:relative;}
+.card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent);border-radius:8px 0 0 8px;}
+.card.orange::before{background:var(--accent2);}
+.card.green::before{background:var(--green);}
+
+.eq{background:#0a1020;border:1px solid var(--border);border-radius:6px;padding:13px 18px;margin:10px 0;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:1.05rem;color:var(--accent);}
+.vec{position:relative;font-style:italic;font-weight:700;}
+.vec::after{content:'\2192';position:absolute;top:-0.52em;right:-0.22em;font-size:0.62em;font-weight:400;font-style:normal;}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:640px){.two-col{grid-template-columns:1fr;}}
+
+/* SIMULATION */
+.sim-wrapper{display:grid;grid-template-columns:1fr 310px;gap:20px;align-items:start;}
+@media(max-width:820px){.sim-wrapper{grid-template-columns:1fr;}}
+canvas{width:100%;border:1px solid var(--border);border-radius:8px;background:#060c18;display:block;touch-action:manipulation;}
+.sim-panel{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px;}
+.ctrl-label{font-family:'IBM Plex Mono',monospace;font-size:.73rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block;margin-top:14px;}
+.ctrl-label:first-child{margin-top:0;}
+
+.row-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;}
+.row-btn{font-family:'IBM Plex Mono',monospace;font-size:.82rem;padding:9px 4px;border:1px solid var(--border);background:#0a1020;color:var(--text);border-radius:5px;cursor:pointer;transition:all .18s;text-align:center;}
+.row-btn:hover{border-color:var(--accent);color:var(--accent);}
+.row-btn.active-row{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700;}
+.row-btn.done{opacity:.4;pointer-events:none;}
+
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;margin:4px 0;}
+.readout-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.readout-box{background:#070e1c;border:1px solid var(--border);border-radius:6px;padding:10px 12px;text-align:center;}
+.readout-val{font-family:'IBM Plex Mono',monospace;font-size:1.45rem;color:var(--green);letter-spacing:.03em;}
+.readout-lbl{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-top:3px;}
+
+.balance-ind{border-radius:6px;padding:11px;text-align:center;margin-top:10px;border:1px solid var(--border);transition:all .3s;background:#070e1c;}
+.balance-ind.ok{border-color:var(--green);background:#071a0e;}
+.balance-ind span{font-family:'IBM Plex Mono',monospace;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.balance-ind.ok span{color:var(--green);}
+
+.btn{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:600;padding:11px 18px;border:none;border-radius:6px;cursor:pointer;transition:all .18s;margin-top:8px;width:100%;display:block;}
+.btn-p{background:var(--accent);color:#000;}
+.btn-p:hover{background:#fff;}
+.btn-p:disabled{opacity:.32;cursor:not-allowed;}
+.btn-s{background:transparent;color:var(--accent2);border:1px solid var(--accent2);margin-top:8px;}
+.btn-s:hover{background:var(--accent2);color:#fff;}
+
+.param-box{background:#070e1c;border:1px solid var(--border);border-radius:6px;padding:12px;margin-top:10px;}
+.param-row{font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--text);line-height:2.1;display:flex;justify-content:space-between;}
+.param-val{color:var(--accent2);}
+
+.log-box{background:#070e1c;border:1px solid var(--border);border-radius:6px;padding:10px;margin-top:10px;max-height:120px;overflow-y:auto;}
+.log-entry{font-family:'IBM Plex Mono',monospace;font-size:.77rem;color:var(--text);line-height:1.9;border-bottom:1px solid #1a2540;padding-bottom:2px;margin-bottom:2px;}
+.log-entry:last-child{border-bottom:none;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;}
+table{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:.78rem;}
+th{background:#0a1428;color:var(--accent);padding:9px 10px;text-align:center;border:1px solid var(--border);font-weight:500;letter-spacing:.04em;white-space:nowrap;}
+td{padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--text);background:var(--card);}
+td.blank{background:#0a1020;color:#2a4060;font-style:italic;font-size:.73rem;}
+tr:hover td{background:#111d30;}
+
+/* REAL WORLD */
+.examples-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px;margin-top:16px;}
+.ex-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px;transition:transform .18s,border-color .18s;}
+.ex-card:hover{transform:translateY(-3px);border-color:var(--accent);}
+.ex-icon{font-size:2.3rem;margin-bottom:10px;}
+.ex-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.98rem;color:var(--heading);margin-bottom:6px;}
+.ex-body{font-size:.86rem;line-height:1.7;color:var(--muted);}
+.ex-fact{font-family:'IBM Plex Mono',monospace;font-size:.76rem;color:var(--accent2);margin-top:8px;padding:5px 9px;background:#0d1522;border-radius:4px;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="grid-bg"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="lab-tag">Abdullah Al Salem University &middot; PHY 105 &middot; Foundation Physics Lab</div>
+    <h1>Experiment <span>08</span><br/>Balanced Torques of Non-Parallel Forces</h1>
+    <p class="sub">Virtual Laboratory &middot; Adjust F&#8321; until the beam balances, then record each reading</p>
+    <div style="margin-top:14px;">
+      <span class="badge">&tau; = rF sin&theta;</span>
+      <span class="badge orange">&sum;&tau; = 0</span>
+      <span class="badge">Spring Balance</span>
+      <span class="badge orange">Non-Parallel Forces</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" id="btn-theory"    onclick="showTab('theory',this)">&#9312; Theory</button>
+  <button               id="btn-simulation" onclick="showTab('simulation',this)">&#9313; Simulation</button>
+  <button               id="btn-data"       onclick="showTab('data',this)">&#9314; Data Table</button>
+  <button               id="btn-reallife"   onclick="showTab('reallife',this)">&#9315; Real-World</button>
+</nav>
+
+<!-- ═══════ THEORY ═══════ -->
+<section id="theory" class="active">
+  <h2>Background Theory</h2>
+  <p>In Experiment 7 all forces were <strong>vertical</strong> (weights hanging straight down), so the torque arm was simply the horizontal distance. In this experiment, <strong>F&#8321; acts at an angle &theta;</strong> to the beam &mdash; making this a more general and powerful demonstration of torque.</p>
+
+  <div class="card">
+    <h3>Static Equilibrium of a Rigid Body</h3>
+    <p>For a rigid body free to rotate, two independent conditions must hold simultaneously:</p>
+    <div class="eq">&sum;F<sub>x</sub> = 0 &nbsp;&nbsp;&nbsp; &sum;F<sub>y</sub> = 0</div>
+    <div class="eq">&sum;&tau;<sub>i</sub> = 0</div>
+    <p>The torque &tau;<sub>i</sub> is the rotational effect of force F<sub>i</sub> about the pivot. If the net torque is not zero, the beam rotates.</p>
+  </div>
+
+  <div class="divider"></div>
+  <h3>Torque at an Angle</h3>
+  <p>The vector torque is defined as:</p>
+  <div class="eq"><span class="vec">&tau;</span> &nbsp;=&nbsp; <span class="vec">r</span> &nbsp;&times;&nbsp; <span class="vec">F</span></div>
+  <p>and its magnitude is:</p>
+  <div class="eq">&tau; = rF sin&theta;</div>
+  <p>where <strong>r</strong> is the distance from the pivot to where the force is applied, <strong>F</strong> is the force magnitude, and <strong>&theta;</strong> is the angle between the position vector <span class="vec">r</span> and the force <span class="vec">F</span>.</p>
+
+  <div class="two-col" style="margin-top:22px;">
+    <div class="card orange">
+      <h3>Why sin&theta; Matters</h3>
+      <p>Only the component of force <em>perpendicular to the lever arm</em> creates torque. A force parallel to the arm (&theta; = 0° or 180°) produces <strong>zero torque</strong>. A perpendicular force (&theta; = 90°) produces <strong>maximum torque</strong>.</p>
+      <div class="eq" style="font-size:.9rem;">&tau;<sub>max</sub> at &theta; = 90&deg; &nbsp;|&nbsp; sin90&deg; = 1</div>
+    </div>
+    <div class="card green">
+      <h3>Equilibrium Condition</h3>
+      <p>For this experiment, equilibrium requires:</p>
+      <div class="eq" style="color:var(--green);font-size:.95rem;">&tau;<sub>1</sub> = &tau;<sub>2</sub></div>
+      <div class="eq" style="color:var(--green);font-size:.95rem;">F&#8321; d&#8321; sin&theta;&#8321; = F&#8322; d&#8322; sin&theta;&#8322;</div>
+      <p style="font-size:.9rem;color:var(--muted);">Since F&#8322; is a hanging weight, &theta;&#8322; = 90&deg; and sin&theta;&#8322; = 1.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <h3>How the Experiment Works</h3>
+  <p>One side of the beam carries a hanging mass M&#8322; at distance d&#8322; from the pivot, producing a downward (vertical) force F&#8322; = M&#8322;g. On the other side, a spring balance applies force F&#8321; at distance d&#8321; from the pivot, but at an angle &theta;&#8321; to the beam &mdash; adjusted using a pulley. You vary &theta;&#8321; across six rows (30° to 70°) and for each angle find the F&#8321; that balances the beam.</p>
+
+  <div class="card orange">
+    <h3>Sources of Experimental Error</h3>
+    <ul>
+      <li><strong>Angle reading error</strong> &mdash; the protractor scale can be difficult to read precisely; &plusmn;1&deg; causes a measurable error in sin&theta;.</li>
+      <li><strong>Spring balance parallax</strong> &mdash; reading the spring scale at an angle causes the pointer to appear at a different position.</li>
+      <li><strong>Beam not perfectly horizontal</strong> &mdash; recording F&#8321; before the beam fully levels gives the wrong equilibrium value.</li>
+      <li><strong>Friction in the pulley</strong> &mdash; a stiff pulley adds a systematic offset to the cord tension measured by the spring scale.</li>
+      <li><strong>Zero error on spring balance</strong> &mdash; if the scale does not read zero with no load, all F&#8321; readings are offset by a fixed amount.</li>
+    </ul>
+  </div>
+
+  <div style="text-align:center;margin-top:28px;">
+    <button class="btn btn-p" style="width:auto;padding:13px 34px;display:inline-block;" onclick="showTab('simulation',document.getElementById('btn-simulation'))">&#8594; Go to Simulation</button>
+  </div>
+</section>
+
+<!-- ═══════ SIMULATION ═══════ -->
+<section id="simulation">
+  <h2>Spring Balance Simulation</h2>
+  <p>For each row the hanging mass M&#8322;, arm distances d&#8321; and d&#8322;, and angle &theta;&#8321; are fixed. Adjust the <strong>F&#8321; slider</strong> until the beam levels. Watch the bubble level and the beam tilt. When balanced, click <strong>Record F&#8321;</strong>.</p>
+
+  <div class="sim-wrapper">
+    <canvas id="simCanvas" width="580" height="480"></canvas>
+
+    <div class="sim-panel">
+      <span class="ctrl-label">Select Row</span>
+      <div class="row-grid" id="rowGrid">
+        <button class="row-btn active-row" onclick="selectRow(0,this)">1</button>
+        <button class="row-btn"            onclick="selectRow(1,this)">2</button>
+        <button class="row-btn"            onclick="selectRow(2,this)">3</button>
+        <button class="row-btn"            onclick="selectRow(3,this)">4</button>
+        <button class="row-btn"            onclick="selectRow(4,this)">5</button>
+      </div>
+
+      <span class="ctrl-label">Adjust Spring Force F&#8321;</span>
+      <input type="range" id="f1Slider" min="0" max="30" step="0.1" value="2" oninput="onF1Change()"/>
+
+      <div class="readout-grid">
+        <div class="readout-box">
+          <div class="readout-val" id="f1Readout">2.0</div>
+          <div class="readout-lbl">F&#8321; (N)</div>
+        </div>
+        <div class="readout-box">
+          <div class="readout-val" id="tiltReadout">&#8212;</div>
+          <div class="readout-lbl">Beam Tilt</div>
+        </div>
+      </div>
+
+      <div class="balance-ind" id="balanceInd">
+        <span id="balanceTxt">&#9711; Adjusting&hellip;</span>
+      </div>
+
+      <span class="ctrl-label" style="margin-top:12px;">Fixed Parameters (Row <span id="rowNumLabel">1</span>)</span>
+      <div class="param-box">
+        <div class="param-row"><span>d&#8321;</span><span class="param-val" id="pD1">50 cm</span></div>
+        <div class="param-row"><span>&theta;&#8321;</span><span class="param-val" id="pTh1">30&deg;</span></div>
+        <div class="param-row"><span>M&#8322;</span><span class="param-val" id="pM2">148 g</span></div>
+        <div class="param-row"><span>d&#8322;</span><span class="param-val" id="pD2">200 cm</span></div>
+        <div class="param-row"><span>&theta;&#8322;</span><span class="param-val">90&deg;</span></div>
+      </div>
+
+      <button class="btn btn-p" id="recordBtn" onclick="recordRow()" disabled>&#10004; Record F&#8321;</button>
+      <button class="btn btn-s" onclick="resetAll()">&#8635; Reset All</button>
+
+      <span class="ctrl-label">Recorded Log</span>
+      <div class="log-box" id="logBox">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--muted);">No rows recorded yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:22px;" class="card orange">
+    <h3>How the Real Apparatus Works</h3>
+    <p style="font-size:.9rem;">A spring balance is mounted on the statics board above the beam. A cord runs from the right protractor, over a pulley, to the hook of the spring balance. By repositioning the pulley on the board, the angle &theta;&#8321; that the cord makes with the beam is changed. For each angle you increase or decrease tension in the spring balance (by sliding the spring balance mount) until the beam levels. You then read F&#8321; directly from the Newton scale on the spring balance face.</p>
+    <p style="font-size:.9rem;color:var(--muted);">The simulation adds &plusmn;0.3 N noise to each recorded F&#8321;, mimicking spring scale reading uncertainty.</p>
+  </div>
+</section>
+
+<!-- ═══════ DATA TABLE ═══════ -->
+<section id="data">
+  <h2>Data Table</h2>
+  <p>Your recorded F&#8321; values appear below. All remaining columns &mdash; &tau;&#8321;, F&#8322;, &tau;&#8322;, and % Error &mdash; are left blank for you to calculate in your lab report.</p>
+  <p style="font-family:'IBM Plex Mono',monospace;font-size:.82rem;color:var(--accent2);">
+    F&#8322; = M&#8322; &times; g &nbsp;|&nbsp; &tau;&#8321; = F&#8321; d&#8321; sin&theta;&#8321; &nbsp;|&nbsp; &tau;&#8322; = F&#8322; d&#8322; sin&theta;&#8322; &nbsp;|&nbsp; % error = |&tau;&#8321;&minus;&tau;&#8322;| / (&tau;&#8321;+&tau;&#8322;) &times; 100
+  </p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Row</th>
+          <th>F&#8321; (N)</th>
+          <th>d&#8321; (cm)</th>
+          <th>&theta;&#8321; (&deg;)</th>
+          <th>&tau;&#8321; = F&#8321;d&#8321;sin&theta;&#8321; (N&middot;m)</th>
+          <th>M&#8322; (g)</th>
+          <th>d&#8322; (cm)</th>
+          <th>&theta;&#8322; (&deg;)</th>
+          <th>F&#8322; = M&#8322;g (N)</th>
+          <th>&tau;&#8322; = F&#8322;d&#8322;sin&theta;&#8322; (N&middot;m)</th>
+          <th>% Error</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <button class="btn btn-p" style="width:auto;padding:9px 22px;display:inline-block;margin-top:6px;" onclick="buildTable()">&#8635; Refresh</button>
+
+  <div class="divider"></div>
+  <div class="card green">
+    <h3>&#128221; Calculation Reminders</h3>
+    <ul style="margin-top:6px;">
+      <li>Convert d&#8321; and d&#8322; from <strong>cm to metres</strong> (divide by 100) before computing torque</li>
+      <li>Convert M&#8322; from <strong>g to kg</strong> (divide by 1000) before computing F&#8322; = M&#8322;g</li>
+      <li>For &theta;&#8322; = 90&deg;: sin90&deg; = 1 so &tau;&#8322; = F&#8322; &times; d&#8322; &nbsp;(simplified)</li>
+      <li>% error = |&tau;&#8321; &minus; &tau;&#8322;| &divide; (&tau;&#8321; + &tau;&#8322;) &times; 100</li>
+      <li>A small % error confirms the system was close to equilibrium</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════ REAL-WORLD ═══════ -->
+<section id="reallife">
+  <h2>Non-Parallel Torques in the Real World</h2>
+  <p>The full torque formula &tau; = rF sin&theta; governs situations where forces act at angles &mdash; which is far more common in engineering than the special case &theta; = 90&deg;.</p>
+
+  <div class="examples-grid">
+
+    <div class="ex-card">
+      <div class="ex-icon">&#128295;</div>
+      <div class="ex-title">Torque Wrenches</div>
+      <div class="ex-body">When tightening a bolt, &tau; = rF sin&theta;. If you pull the wrench at exactly 90&deg; to the handle you get maximum torque. If your wrist forces you to pull at 60&deg; you only get sin60&deg; = 87% of the potential torque. Torque wrenches are calibrated assuming a perpendicular pull &mdash; mechanics are trained to maintain this angle.</div>
+      <div class="ex-fact">&#9889; Engine head bolt torque: 80&ndash;150 N&middot;m at 90&deg;</div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-icon">&#128170;</div>
+      <div class="ex-title">Human Bicep Muscle</div>
+      <div class="ex-body">The bicep attaches to the forearm at a small angle that varies with elbow bend. When the elbow is at 90&deg; the muscle pulls nearly perpendicular to the forearm (sin&theta; &asymp; 1) giving maximum torque. At full extension (&theta; &asymp; 5&deg;) sin&theta; is tiny and the bicep can barely lift anything &mdash; exactly this experiment&rsquo;s physics applied to your body.</div>
+      <div class="ex-fact">&#127939; Bicep peak torque: ~70 N&middot;m at elbow 90&deg;</div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-icon">&#9973;</div>
+      <div class="ex-title">Sailboat Rigging</div>
+      <div class="ex-body">The boom of a sailboat is a horizontal beam (like your balance arm). The sail&rsquo;s force acts at varying angles depending on wind direction. Sheet lines (cords) angle in from multiple directions, each contributing a torque about the mast. Sailors and naval architects balance these torques to keep the boat upright.</div>
+      <div class="ex-fact">&#127754; Racing yacht mast torque: up to 500 kN&middot;m</div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-icon">&#127959;</div>
+      <div class="ex-title">Cable-Stayed Bridges</div>
+      <div class="ex-body">The cables of a cable-stayed bridge pull the deck at steep angles (&theta; ~ 20&deg;&ndash;60&deg;) from vertical towers. Each cable contributes &tau; = T&middot;d&middot;sin&theta; about the tower base. Engineers calculate all cable tensions and angles to ensure &sum;&tau; = 0 at every connection point, preventing the tower from tipping.</div>
+      <div class="ex-fact">&#128208; Cable tension in major bridges: 5&ndash;15 MN per cable</div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-icon">&#9881;</div>
+      <div class="ex-title">Robotic Arms &amp; Cranes</div>
+      <div class="ex-body">A robotic arm carries tools at varying angles to the arm. The motor torque needed to hold a load depends on both the load weight and the angle: &tau; = mgL sin&theta;. At &theta; = 0 (arm vertical) no torque is needed &mdash; it&rsquo;s all compression. At &theta; = 90&deg; the full weight creates maximum torque. This is why robotic arms use far more power when extended horizontally.</div>
+      <div class="ex-fact">&#129302; Industrial robot torque: 50&ndash;2,000 N&middot;m at joints</div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-icon">&#128167;</div>
+      <div class="ex-title">Kuwait Oil Pipeline Supports</div>
+      <div class="ex-body">Large above-ground pipelines at KNPC and KOC facilities are supported by angled struts. These struts carry the pipe&rsquo;s weight through forces that act at angles to the horizontal support beam. The torque from pipe weight (&tau; = Wd sin&theta;) determines the required strut cross-section and weld strength &mdash; a direct application of this experiment&rsquo;s principles.</div>
+      <div class="ex-fact">&#9948; Large pipeline support moment: 10&sup4;&ndash;10&sup6; N&middot;m</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════ JAVASCRIPT ═══════ -->
+<script>
+// ─── ROW DATA ────────────────────────────────────────────────
+// d1 cm | th1 deg | M2 g | d2 cm | th2 deg (always 90)
+var ROWS = [
+  {d1:50,  th1:30, M2:148, d2:200},
+  {d1:60,  th1:40, M2:278, d2:180},
+  {d1:70,  th1:50, M2:461, d2:175},
+  {d1:80,  th1:60, M2:784, d2:168},
+  {d1:90,  th1:70, M2:922, d2:165}
+];
+
+var G         = 9.81;
+var SCALE     = 0.75;   // px per cm
+var CX        = 248;    // pivot x in canvas
+var PY        = 230;    // pivot y in canvas
+var MAX_ANGLE = 0.22;   // radians
+var NORMALIZ  = 15;     // N·m normaliser for angle
+
+var curRow    = 0;
+var f1Val     = 2.0;
+var animAngle = 0;
+var rafID     = null;
+var isBalanced= false;
+var recorded  = [null,null,null,null,null];
+
+// ─── PHYSICS ─────────────────────────────────────────────────
+function computeTau1(f1, row) {
+  return f1 * (row.d1/100) * Math.sin(row.th1 * Math.PI/180);
+}
+function computeTau2(row) {
+  return (row.M2/1000) * G * (row.d2/100);
+}
+function targetAngle(f1, row) {
+  // positive angle = CW in canvas = spring overpowers (right-side-down)
+  // negative angle = CCW = mass overpowers (left-side-down)
+  return (computeTau1(f1,row) - computeTau2(row)) / NORMALIZ * MAX_ANGLE;
+}
+function balanceF1(row) {
+  return computeTau2(row) / ((row.d1/100) * Math.sin(row.th1 * Math.PI/180));
+}
+
+// ─── TAB SWITCHING ───────────────────────────────────────────
+function showTab(id, btn) {
+  var ss = document.querySelectorAll('section');
+  for (var i=0;i<ss.length;i++) ss[i].classList.remove('active');
+  var bs = document.querySelectorAll('nav button');
+  for (var i=0;i<bs.length;i++) bs[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id==='data') buildTable();
+}
+
+// ─── CANVAS ──────────────────────────────────────────────────
+var canvas = document.getElementById('simCanvas');
+var ctx    = canvas.getContext('2d');
+
+function drawScene(alpha) {
+  var W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // background
+  var bg = ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#060c18'); bg.addColorStop(1,'#0a1420');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // grid
+  ctx.strokeStyle='#141f38'; ctx.lineWidth=0.5;
+  for(var i=0;i<H;i+=26){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(W,i);ctx.stroke();}
+  for(var i=0;i<W;i+=26){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke();}
+
+  var row  = ROWS[curRow];
+  var d1px = row.d1 * SCALE;
+  var d2px = row.d2 * SCALE;
+  var th1  = row.th1 * Math.PI / 180;
+
+  // attachment world positions
+  var rxW = CX + d1px * Math.cos(alpha);
+  var ryW = PY + d1px * Math.sin(alpha);
+  var lxW = CX - d2px * Math.cos(alpha);
+  var lyW = PY - d2px * Math.sin(alpha);
+
+  // pulley position (fixed at beam-horizontal, computed per row)
+  var CORD_LEN = 90;
+  var pulleyX  = (CX + d1px) + CORD_LEN * Math.cos(th1);
+  var pulleyY  = PY           - CORD_LEN * Math.sin(th1);
+
+  // spring scale (fixed upper right)
+  var ssX=455, ssY=32, ssW=55, ssH=110;
+  var ssBotX = ssX + ssW/2;
+  var ssBotY = ssY + ssH;
+
+  // ── BUBBLE LEVEL ──────────────────────────────────────────
+  var lvX=CX-68, lvY=14, lvW=136, lvH=22;
+  ctx.fillStyle='#0a1428'; ctx.fillRect(lvX,lvY,lvW,lvH);
+  ctx.strokeStyle='#1e3a5f'; ctx.lineWidth=1; ctx.strokeRect(lvX,lvY,lvW,lvH);
+  var bOff = alpha * 260;
+  var bX   = Math.max(lvX+14, Math.min(lvX+lvW-14, CX + bOff));
+  ctx.beginPath(); ctx.arc(bX, lvY+lvH/2, 8, 0, Math.PI*2);
+  ctx.fillStyle = isBalanced ? '#39ff89' : '#ff6b35'; ctx.fill();
+  ctx.strokeStyle='#2a4a7f'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(CX-12,lvY+3); ctx.lineTo(CX-12,lvY+lvH-3); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(CX+12,lvY+3); ctx.lineTo(CX+12,lvY+lvH-3); ctx.stroke();
+  ctx.fillStyle='#6b7fa3'; ctx.font='9px IBM Plex Mono'; ctx.textAlign='center';
+  ctx.fillText('BUBBLE LEVEL', CX, lvY+lvH+12);
+
+  // ── PIVOT STAND ───────────────────────────────────────────
+  ctx.fillStyle='#1a3060'; ctx.fillRect(CX-7, PY, 14, H-PY-16);
+  ctx.fillRect(CX-52, H-28, 104, 14);
+  ctx.beginPath(); ctx.moveTo(CX,PY-2); ctx.lineTo(CX-14,PY+22); ctx.lineTo(CX+14,PY+22); ctx.closePath();
+  ctx.fillStyle='#2a4a8f'; ctx.fill();
+  ctx.strokeStyle='#00e5ff'; ctx.lineWidth=1.2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(CX,PY,7,0,Math.PI*2);
+  ctx.fillStyle='#00e5ff'; ctx.fill();
+
+  // ── SPRING SCALE (fixed upper right) ──────────────────────
+  // mount bracket
+  ctx.fillStyle='#1a3060'; ctx.fillRect(ssX+ssW/2-5, 0, 10, ssY+8);
+  ctx.fillStyle='#2a4a8f'; ctx.fillRect(ssX-5, 0, ssW+10, 12);
+  // body
+  ctx.fillStyle='#0a1428';
+  ctx.fillRect(ssX, ssY, ssW, ssH);
+  ctx.strokeStyle='#2a4a8f'; ctx.lineWidth=1.2; ctx.strokeRect(ssX,ssY,ssW,ssH);
+  // scale face
+  ctx.fillStyle='#0d1e3a'; ctx.fillRect(ssX+8, ssY+8, ssW-16, ssH-16);
+  // graduation marks (0 to 30 N)
+  for(var n=0; n<=30; n+=5){
+    var ny = ssY+8 + (n/30)*(ssH-16);
+    ctx.strokeStyle='#3a6090'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(ssX+8,ny); ctx.lineTo(ssX+14,ny); ctx.stroke();
+    ctx.fillStyle='#5070a0'; ctx.font='7px IBM Plex Mono'; ctx.textAlign='left';
+    ctx.fillText(n+'N', ssX+16, ny+3);
+  }
+  // indicator needle (red line showing F1)
+  var needleY = ssY+8 + (f1Val/30)*(ssH-16);
+  ctx.strokeStyle='#ff4444'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(ssX+8,needleY); ctx.lineTo(ssX+ssW-8,needleY); ctx.stroke();
+  ctx.fillStyle='#ff4444'; ctx.font='bold 9px IBM Plex Mono'; ctx.textAlign='right';
+  ctx.fillText(f1Val.toFixed(1)+'N', ssX+ssW-3, needleY-3);
+  // label
+  ctx.fillStyle='#6b7fa3'; ctx.font='8px IBM Plex Mono'; ctx.textAlign='center';
+  ctx.fillText('SPRING SCALE', ssBotX, ssY+ssH+12);
+  ctx.fillText('F\u2081', ssBotX, ssY+ssH+22);
+
+  // hook at bottom of spring scale
+  ctx.strokeStyle='#aab8cc'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(ssBotX, ssBotY+6, 5, 0, Math.PI); ctx.stroke();
+
+  // cord from spring scale bottom to pulley
+  ctx.strokeStyle='#8899bb'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(ssBotX, ssBotY+11); ctx.lineTo(pulleyX, pulleyY); ctx.stroke();
+
+  // ── BEAM (rotated) ────────────────────────────────────────
+  ctx.save();
+  ctx.translate(CX, PY);
+  ctx.rotate(alpha);
+
+  // beam body
+  var bGrad = ctx.createLinearGradient(0,-6,0,6);
+  bGrad.addColorStop(0,'#2a4a9f'); bGrad.addColorStop(0.5,'#1e3a7f'); bGrad.addColorStop(1,'#162a5f');
+  ctx.fillStyle = bGrad;
+  ctx.fillRect(-d2px-16, -5, d2px+d1px+32, 10);
+  ctx.strokeStyle='#4a7ac8'; ctx.lineWidth=0.8; ctx.strokeRect(-d2px-16,-5,d2px+d1px+32,10);
+
+  // mm ticks on beam
+  ctx.strokeStyle='#2a4a80'; ctx.lineWidth=0.6;
+  for(var c=-250;c<=100;c+=10){
+    var tx=c*SCALE;
+    var th=(c%50===0)?6:(c%20===0?4:2.5);
+    ctx.beginPath(); ctx.moveTo(tx,-5); ctx.lineTo(tx,-5-th); ctx.stroke();
+  }
+
+  // d1 marker (right side)
+  ctx.strokeStyle='#00e5ff'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(d1px,-5); ctx.lineTo(d1px,7); ctx.stroke(); ctx.setLineDash([]);
+
+  // d2 marker (left side)
+  ctx.strokeStyle='#ff6b35'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(-d2px,-5); ctx.lineTo(-d2px,7); ctx.stroke(); ctx.setLineDash([]);
+
+  // angle arc at right attachment (showing θ1)
+  ctx.beginPath();
+  ctx.arc(d1px, 0, 26, -th1, 0, false);
+  ctx.strokeStyle='#00e5ff'; ctx.lineWidth=1.2; ctx.stroke();
+  // angle label
+  ctx.fillStyle='#00e5ff'; ctx.font='bold 9px IBM Plex Mono'; ctx.textAlign='left';
+  ctx.fillText('\u03b8\u2081='+row.th1+'\u00b0', d1px+30, -8);
+
+  // protractor circles
+  ctx.beginPath(); ctx.arc(d1px,0,9,0,Math.PI*2);
+  ctx.fillStyle='#1a3060'; ctx.fill(); ctx.strokeStyle='#00e5ff'; ctx.lineWidth=1; ctx.stroke();
+  ctx.beginPath(); ctx.arc(-d2px,0,9,0,Math.PI*2);
+  ctx.fillStyle='#1a3060'; ctx.fill(); ctx.strokeStyle='#ff6b35'; ctx.lineWidth=1; ctx.stroke();
+
+  ctx.restore();
+
+  // ── CORD from right attachment to pulley ───────────────────
+  ctx.strokeStyle='#99bbdd'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(rxW, ryW); ctx.lineTo(pulleyX, pulleyY); ctx.stroke();
+
+  // ── PULLEY ────────────────────────────────────────────────
+  ctx.beginPath(); ctx.arc(pulleyX, pulleyY, 11, 0, Math.PI*2);
+  ctx.fillStyle='#1a3060'; ctx.fill(); ctx.strokeStyle='#00e5ff'; ctx.lineWidth=1.2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(pulleyX, pulleyY, 5, 0, Math.PI*2);
+  ctx.fillStyle='#2a4a9f'; ctx.fill();
+
+  // ── HANGING MASS (left, always vertical) ──────────────────
+  var THREAD = 50;
+  var MH     = 28 + Math.min(row.M2/50, 14);
+  var MW     = 48;
+  ctx.strokeStyle='#8899bb'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(lxW, lyW); ctx.lineTo(lxW, lyW+THREAD); ctx.stroke();
+  // protractor disc already drawn on beam; draw ring on thread top
+  var mGrad = ctx.createLinearGradient(lxW-MW/2, lyW+THREAD, lxW+MW/2, lyW+THREAD);
+  mGrad.addColorStop(0,'#1a3060'); mGrad.addColorStop(0.5,'#ff6b3544'); mGrad.addColorStop(1,'#1a3060');
+  ctx.fillStyle=mGrad; ctx.fillRect(lxW-MW/2, lyW+THREAD, MW, MH);
+  ctx.strokeStyle='#ff6b35'; ctx.lineWidth=1; ctx.strokeRect(lxW-MW/2, lyW+THREAD, MW, MH);
+  ctx.fillStyle='#fff'; ctx.font='bold 10px IBM Plex Mono'; ctx.textAlign='center';
+  ctx.fillText('M\u2082', lxW, lyW+THREAD+MH/2-2);
+  ctx.fillStyle='#ff9060'; ctx.font='9px IBM Plex Mono';
+  ctx.fillText(row.M2+'g', lxW, lyW+THREAD+MH/2+10);
+
+  // F2 force arrow
+  ctx.strokeStyle='#ff6b35'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(lxW, lyW+THREAD+MH); ctx.lineTo(lxW, lyW+THREAD+MH+28); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(lxW-5, lyW+THREAD+MH+22); ctx.lineTo(lxW, lyW+THREAD+MH+28); ctx.lineTo(lxW+5, lyW+THREAD+MH+22); ctx.stroke();
+  ctx.fillStyle='#ff6b35'; ctx.font='9px IBM Plex Mono'; ctx.textAlign='center';
+  ctx.fillText('F\u2082=M\u2082g', lxW, lyW+THREAD+MH+42);
+
+  // ── DIMENSION LABELS ──────────────────────────────────────
+  // d1 (right side)
+  var d1midX = CX + (d1px/2)*Math.cos(alpha);
+  var d1midY = PY + (d1px/2)*Math.sin(alpha) - 18;
+  ctx.fillStyle='#00e5ff'; ctx.font='bold 10px IBM Plex Mono'; ctx.textAlign='center';
+  ctx.fillText('d\u2081='+row.d1+' cm', d1midX, d1midY);
+
+  // d2 (left side)
+  var d2midX = CX - (d2px/2)*Math.cos(alpha);
+  var d2midY = PY - (d2px/2)*Math.sin(alpha) - 18;
+  ctx.fillStyle='#ff6b35'; ctx.font='bold 10px IBM Plex Mono'; ctx.textAlign='center';
+  ctx.fillText('d\u2082='+row.d2+' cm', d2midX, d2midY);
+}
+
+// ─── ANIMATION LOOP ──────────────────────────────────────────
+function animStep() {
+  var tgt  = targetAngle(f1Val, ROWS[curRow]);
+  var diff = tgt - animAngle;
+  if (Math.abs(diff) > 0.001) {
+    animAngle += diff * 0.11;
+  } else {
+    animAngle = tgt;
+  }
+
+  isBalanced = Math.abs(animAngle) < 0.016;
+
+  var tiltDeg = (animAngle * 180 / Math.PI).toFixed(1);
+  document.getElementById('f1Readout').textContent   = f1Val.toFixed(1);
+  document.getElementById('tiltReadout').textContent = (animAngle>=0?'+':'')+tiltDeg+'\u00b0';
+
+  var ind = document.getElementById('balanceInd');
+  var txt = document.getElementById('balanceTxt');
+  var btn = document.getElementById('recordBtn');
+
+  if (recorded[curRow] !== null) {
+    ind.classList.add('ok');
+    txt.textContent = '\u2713 Row '+(curRow+1)+' already recorded';
+    btn.disabled = true;
+  } else if (isBalanced) {
+    ind.classList.add('ok');
+    txt.textContent = '\u2713 BALANCED \u2014 Ready to Record';
+    btn.disabled = false;
+  } else {
+    ind.classList.remove('ok');
+    var hint = animAngle < 0 ? '\u2191 Increase F\u2081' : '\u2193 Decrease F\u2081';
+    txt.textContent = '\u25cb ' + hint;
+    btn.disabled = true;
+  }
+
+  drawScene(animAngle);
+  rafID = requestAnimationFrame(animStep);
+}
+
+// ─── CONTROLS ────────────────────────────────────────────────
+function onF1Change() {
+  f1Val = parseFloat(document.getElementById('f1Slider').value);
+}
+
+function selectRow(idx, btn) {
+  curRow = idx;
+  f1Val  = 2.0;
+  document.getElementById('f1Slider').value = 2.0;
+  var row = ROWS[idx];
+  document.getElementById('rowNumLabel').textContent = idx+1;
+  document.getElementById('pD1').textContent  = row.d1+' cm';
+  document.getElementById('pTh1').innerHTML   = row.th1+'&deg;';
+  document.getElementById('pM2').textContent  = row.M2+' g';
+  document.getElementById('pD2').textContent  = row.d2+' cm';
+  var btns = document.querySelectorAll('.row-btn');
+  for(var i=0;i<btns.length;i++) btns[i].classList.remove('active-row');
+  btn.classList.add('active-row');
+}
+
+function recordRow() {
+  if (!isBalanced || recorded[curRow] !== null) return;
+  var noise = (Math.random()-0.5)*0.6;
+  var f1rec = Math.round((f1Val + noise) * 10) / 10;
+  recorded[curRow] = f1rec;
+
+  var logBox = document.getElementById('logBox');
+  var first  = logBox.querySelector('[data-init]');
+  if (first) logBox.innerHTML = '';
+  var entry = document.createElement('div');
+  entry.className = 'log-entry';
+  entry.textContent = 'Row '+(curRow+1)+': F\u2081='+f1rec+' N (\u03b8\u2081='+ROWS[curRow].th1+'\u00b0)';
+  logBox.appendChild(entry);
+
+  var btns = document.querySelectorAll('.row-btn');
+  btns[curRow].classList.add('done');
+  btns[curRow].textContent = (curRow+1)+' \u2713';
+  document.getElementById('recordBtn').disabled = true;
+}
+
+function resetAll() {
+  recorded  = [null,null,null,null,null];
+  curRow    = 0;
+  f1Val     = 2.0;
+  animAngle = 0;
+  document.getElementById('f1Slider').value     = 2.0;
+  document.getElementById('rowNumLabel').textContent = 1;
+  var r = ROWS[0];
+  document.getElementById('pD1').textContent  = r.d1+' cm';
+  document.getElementById('pTh1').innerHTML   = r.th1+'&deg;';
+  document.getElementById('pM2').textContent  = r.M2+' g';
+  document.getElementById('pD2').textContent  = r.d2+' cm';
+  document.getElementById('logBox').innerHTML = '<div data-init style="font-family:\'IBM Plex Mono\',monospace;font-size:.78rem;color:var(--muted);">No rows recorded yet.</div>';
+  var btns = document.querySelectorAll('.row-btn');
+  for(var i=0;i<btns.length;i++){
+    btns[i].classList.remove('done','active-row');
+    btns[i].textContent = i+1;
+  }
+  btns[0].classList.add('active-row');
+}
+
+// ─── DATA TABLE ──────────────────────────────────────────────
+function buildTable() {
+  var body = document.getElementById('tableBody');
+  body.innerHTML = '';
+  for(var i=0;i<5;i++){
+    var row = ROWS[i];
+    var f1  = recorded[i] !== null ? recorded[i] : '\u2014';
+    var tr  = document.createElement('tr');
+    tr.innerHTML =
+      '<td>'+(i+1)+'</td>'+
+      '<td>'+(recorded[i]!==null?recorded[i]:'&#8212;')+'</td>'+
+      '<td>'+row.d1+'</td>'+
+      '<td>'+row.th1+'</td>'+
+      '<td class="blank">calculate</td>'+
+      '<td>'+row.M2+'</td>'+
+      '<td>'+row.d2+'</td>'+
+      '<td>90</td>'+
+      '<td class="blank">calculate</td>'+
+      '<td class="blank">calculate</td>'+
+      '<td class="blank">calculate</td>';
+    body.appendChild(tr);
+  }
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+document.getElementById('logBox').setAttribute('data-init','');
+document.querySelector('#logBox div').setAttribute('data-init','');
+buildTable();
+animStep();
+</script>
+</body>
+</html>
